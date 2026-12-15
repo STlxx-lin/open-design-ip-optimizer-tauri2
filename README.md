@@ -15,7 +15,7 @@ npm run tauri build    # 打包，产物在 src-tauri/target/release/bundle/nsis
 
 ## 自动打包
 
-`.github/workflows/build.yml`：推送到 `main`、PR 或手动触发时，在 `windows-latest` 上执行 `npm run tauri build`，把 NSIS 安装包和可执行文件上传为 artifact（`open-design-ip-optimizer-windows`）。推送 `v*` 标签时会额外创建一个草稿 Release 并附上安装包。
+`.github/workflows/build.yml`：推送到 `main`、推送 `v*` 标签或手动触发时，在 `windows-latest` 上执行 `npm run tauri build`，上传 artifact（`open-design-ip-optimizer-windows`），并自动发布一个正式 Release（标签取 `v<tauri.conf.json 里的 version>`，标签已存在时覆盖该 Release 的安装包；推 `v*` 标签则以标签名为准）。PR 只构建、不发布。升级版本时改 `src-tauri/tauri.conf.json` 的 `version` 再推送即可得到新标签。
 
 ## 界面
 
