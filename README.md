@@ -10,8 +10,12 @@
 npm install
 npm run tauri dev      # 桌面窗口（自动拉起 Vite）
 npm run dev            # 仅前端，浏览器预览
-npm run tauri build    # 打包
+npm run tauri build    # 打包，产物在 src-tauri/target/release/bundle/nsis/
 ```
+
+## 自动打包
+
+`.github/workflows/build.yml`：推送到 `main`、PR 或手动触发时，在 `windows-latest` 上执行 `npm run tauri build`，把 NSIS 安装包和可执行文件上传为 artifact（`open-design-ip-optimizer-windows`）。推送 `v*` 标签时会额外创建一个草稿 Release 并附上安装包。
 
 ## 界面
 

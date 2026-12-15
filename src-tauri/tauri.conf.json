@@ -28,7 +28,10 @@
     }
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.png", "icons/icon.ico"]
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "publisher": "STlxx-lin",
+    "shortDescription": "open-design IP 优选桌面端"
   }
 }
