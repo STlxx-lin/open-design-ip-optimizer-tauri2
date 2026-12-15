@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>open-design IP 优选 · 标志</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f7;
+    --line: rgba(0, 0, 0, 0.08);
+    --ink: #000000;
+    --ink-2: rgba(0, 0, 0, 0.55);
+    --accent: #ff4f00;
+    --font: 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --pad: 48px;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html, body { margin: 0; background: var(--bg); }
+
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  h1, h2, p, dl, dd, dt { margin: 0; }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--pad);
+  }
+
+  .topbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  /* 标志 ----------------------------------------------------------- */
+
+  .mark { display: block; }
+
+  /* 焦点区 --------------------------------------------------------- */
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+    padding: 40px 0 96px;
+  }
+
+  .hero__display {
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 440px;
+    display: grid;
+    place-items: center;
+    border-radius: 28px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    --mark-dot: rgba(0, 0, 0, 0.55);
+    --mark-pick: var(--accent);
+    transition:
+      background 240ms var(--ease),
+      border-color 240ms var(--ease);
+  }
+
+  .hero__display[data-variant='mono'] {
+    --mark-dot: #000000;
+    --mark-pick: #000000;
+  }
+
+  .hero__display[data-variant='reverse'] {
+    --mark-dot: rgba(255, 255, 255, 0.55);
+    --mark-pick: var(--accent);
+    background: #000000;
+    border-color: #000000;
+  }
+
+  .mark-xl { width: 60%; height: auto; }
+
+  .hero__info { max-width: 420px; }
+
+  h1 {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .lede {
+    margin-top: 16px;
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 44px;
+  }
+
+  .lockup__mark { width: 36px; height: 36px; }
+
+  .lockup__text {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .lockup__text span {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 264px;
+    height: 40px;
+    padding: 3px;
+    margin-top: 28px;
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .seg__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    height: calc(100% - 6px);
+    border-radius: 9px;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    transition: transform 240ms var(--ease);
+  }
+
+  .seg__item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 240ms var(--ease);
+  }
+
+  .seg__item--on { color: var(--ink); font-weight: 500; }
+
+  .seg__item:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* 章节 ----------------------------------------------------------- */
+
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 64px;
+    align-items: start;
+    padding: 72px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .section__label {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: -40px;
+  }
+
+  .figure { width: 100%; height: auto; display: block; }
+
+  .spec { border-top: 1px solid var(--line); }
+
+  .spec > div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+
+  .spec dt { color: var(--ink-2); font-size: 13px; }
+  .spec dd { color: var(--ink); }
+
+  .note {
+    margin-top: 24px;
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+
+  /* 图标尺寸 ------------------------------------------------------- */
+
+  .icon-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 32px;
+  }
+
+  .icon-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-cell svg { display: block; }
+
+  .icon-cell__size {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .icon-big { width: 256px; height: 256px; }
+
+  /* 页脚 ----------------------------------------------------------- */
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 24px 0 48px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 900px) {
+    :root { --pad: 24px; }
+    .hero, .section { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding: 24px 0 56px; }
+    .section { padding: 48px 0; }
+    .section__label { margin-bottom: -16px; }
+    .hero__display { max-width: 320px; }
+  }
+
+  /* 窄屏下图注会缩到 9px：隐藏图内文字，信息由旁边的规格表承担 */
+  @media (max-width: 700px) {
+    .figure text { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 120 120">
+      <g style="fill: var(--mark-dot, rgba(0, 0, 0, 0.55))">
+        <circle cx="60" cy="24" r="6.5"/>
+        <circle cx="96" cy="24" r="6.5"/>
+        <circle cx="24" cy="60" r="6.5"/>
+        <circle cx="60" cy="60" r="6.5"/>
+        <circle cx="96" cy="60" r="6.5"/>
+        <circle cx="24" cy="96" r="6.5"/>
+        <circle cx="60" cy="96" r="6.5"/>
+        <circle cx="96" cy="96" r="6.5"/>
+      </g>
+      <circle cx="24" cy="24" r="16" style="fill: var(--mark-pick, #ff4f00)"/>
+    </symbol>
+
+    <symbol id="icon" viewBox="0 0 1024 1024">
+      <rect x="0" y="0" width="1024" height="1024" rx="226" fill="#ffffff"/>
+      <rect x="2" y="2" width="1020" height="1020" rx="224" fill="none" stroke="rgba(0,0,0,0.10)" stroke-width="4"/>
+      <use href="#mark" x="212" y="212" width="600" height="600"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="wrap topbar">
+  <span>open-design IP 优选</span>
+  <span>标志</span>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero__display" id="display" data-variant="standard">
+      <svg class="mark mark-xl" viewBox="0 0 120 120" role="img" aria-label="标志：3×3 候选点阵，左上角的点为强调色">
+        <use href="#mark"/>
+      </svg>
+    </div>
+
+    <div class="hero__info">
+      <h1>open-design IP 优选</h1>
+      <p class="lede">从候选池中，选中延迟最低的那个边缘 IP。</p>
+
+      <div class="lockup" aria-label="横版组合">
+        <svg class="mark lockup__mark" viewBox="0 0 120 120" aria-hidden="true">
+          <use href="#mark"/>
+        </svg>
+        <span class="lockup__text">open-design <span>IP 优选</span></span>
+      </div>
+
+      <div class="seg" role="group" aria-label="标志变体">
+        <span class="seg__thumb" id="segThumb"></span>
+        <button type="button" class="seg__item seg__item--on" data-variant="standard" aria-pressed="true">标准</button>
+        <button type="button" class="seg__item" data-variant="mono" aria-pressed="false">单色</button>
+        <button type="button" class="seg__item" data-variant="reverse" aria-pressed="false">反白</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section__label">构造</p>
+
+    <svg class="figure" viewBox="0 0 480 360" role="img" aria-label="标志构造图：3×3 点阵，间距 36，左上点为 r16 的强调色点">
+      <g stroke="rgba(0,0,0,0.10)" stroke-width="1">
+        <line x1="108" y1="48" x2="108" y2="312"/>
+        <line x1="180" y1="48" x2="180" y2="312"/>
+        <line x1="252" y1="48" x2="252" y2="312"/>
+        <line x1="48" y1="108" x2="312" y2="108"/>
+        <line x1="48" y1="180" x2="312" y2="180"/>
+        <line x1="48" y1="252" x2="312" y2="252"/>
+      </g>
+      <use href="#mark" x="60" y="60" width="240" height="240"/>
+
+      <g font-size="13" fill="rgba(0,0,0,0.55)" font-family="'SF Pro Display','Inter','Segoe UI',system-ui,sans-serif">
+        <text x="336" y="92">常规点 r 6.5</text>
+        <text x="336" y="112">墨色 55%</text>
+        <text x="336" y="164">选中点 r 16</text>
+        <text x="336" y="184">强调色 #FF4F00</text>
+        <text x="336" y="236">间距 36</text>
+      </g>
+      <g stroke="rgba(0,0,0,0.35)" stroke-width="1">
+        <line x1="108" y1="328" x2="180" y2="328"/>
+        <line x1="108" y1="322" x2="108" y2="334"/>
+        <line x1="180" y1="322" x2="180" y2="334"/>
+      </g>
+      <text x="144" y="350" font-size="13" text-anchor="middle" fill="rgba(0,0,0,0.55)" font-family="'SF Pro Display','Inter','Segoe UI',system-ui,sans-serif">36</text>
+    </svg>
+
+    <div>
+      <dl class="spec">
+        <div><dt>点阵</dt><dd>3 × 3，对应候选池</dd></div>
+        <div><dt>选中点</dt><dd>左上，对应 p50 升序的第一行</dd></div>
+        <div><dt>颜色</dt><dd class="num">#FF4F00 · 全标志唯一强调色</dd></div>
+        <div><dt>栅格</dt><dd class="num">120 × 120，间距 36</dd></div>
+      </dl>
+      <p class="note">其余 8 个点是候选中被淘汰的那些；只有被选中的那个点使用强调色。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section__label">应用图标</p>
+
+    <svg class="mark icon-big" viewBox="0 0 1024 1024" role="img" aria-label="应用图标：白色圆角方形，内有标志">
+      <use href="#icon"/>
+    </svg>
+
+    <div>
+      <div class="icon-row">
+        <div class="icon-cell">
+          <svg width="128" height="128" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>
+          <span class="icon-cell__size num">128</span>
+        </div>
+        <div class="icon-cell">
+          <svg width="64" height="64" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>
+          <span class="icon-cell__size num">64</span>
+        </div>
+        <div class="icon-cell">
+          <svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>
+          <span class="icon-cell__size num">32</span>
+        </div>
+        <div class="icon-cell">
+          <svg width="16" height="16" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>
+          <span class="icon-cell__size num">16</span>
+        </div>
+      </div>
+      <p class="note">白色圆角方形，22% 圆角，1px 墨色 10% 描边。16 px 时其余点退到肉眼之外，只留下选中点。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section__label">留白</p>
+
+    <svg class="figure" viewBox="0 0 360 360" role="img" aria-label="留白示意：选中点直径作为标志四周最小留白">
+      <rect x="8" y="8" width="344" height="344" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="1" stroke-dasharray="2 6"/>
+      <rect x="48" y="48" width="264" height="264" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>
+      <use href="#mark" x="70" y="70" width="220" height="220"/>
+      <g stroke="rgba(0,0,0,0.35)" stroke-width="1">
+        <line x1="20" y1="48" x2="20" y2="8"/>
+        <line x1="16" y1="8" x2="24" y2="8"/>
+        <line x1="16" y1="48" x2="24" y2="48"/>
+      </g>
+      <text x="30" y="32" font-size="13" fill="rgba(0,0,0,0.55)" font-family="'SF Pro Display','Inter','Segoe UI',system-ui,sans-serif">40</text>
+    </svg>
+
+    <div>
+      <dl class="spec">
+        <div><dt>最小留白</dt><dd>选中点直径（32）</dd></div>
+        <div><dt>最小尺寸</dt><dd class="num">16 px</dd></div>
+      </dl>
+      <p class="note">标志四周任何方向都不进入文字或其它元素；小于 16 px 时改用单独的选中点。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <span>open-design IP 优选</span>
+  <span class="num">2026</span>
+</footer>
+
+<script>
+  (function () {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.seg__item'));
+    var thumb = document.getElementById('segThumb');
+    var display = document.getElementById('display');
+
+    buttons.forEach(function (button, index) {
+      button.addEventListener('click', function () {
+        buttons.forEach(function (item, i) {
+          item.classList.toggle('seg__item--on', i === index);
+          item.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+        });
+        thumb.style.transform = 'translateX(' + index * 100 + '%)';
+        display.setAttribute('data-variant', button.getAttribute('data-variant'));
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

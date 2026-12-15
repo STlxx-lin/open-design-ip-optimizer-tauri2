@@ -1,12 +1,94 @@
-// 生成 src-tauri/icons/icon.png（512×512，RGBA）与 icon.ico（内嵌 256×256 PNG）。
-// 纯 Node 实现，不引入图像依赖：白底 + 一个强调色圆点。
+// 生成应用图标：src-tauri/icons/icon.png（512×512）与 icon.ico（内嵌 256×256 PNG）。
+// 图形与 原型/logo.html 里的 #icon 一致：白色圆角方形 + 1px 发丝描边 + 3×3 候选点阵（左上为强调色选中点）。
+// 纯 Node 实现，不引入图像依赖。
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BG = [255, 255, 255, 255];
-const DOT = [255, 79, 0, 255];
+const WHITE = [255, 255, 255];
+const HAIRLINE = [230, 230, 230]; // 10% 墨色压在白色上
+const DOT = [115, 115, 115]; // 55% 墨色压在白色上
+const PICK = [255, 79, 0]; // #FF4F00
+
+// 1024 坐标系（与 SVG symbol #icon 一致）
+const CENTERS = [332, 512, 692];
+const SMALL_R = 32.5;
+const PICK_CENTER = [332, 332];
+const PICK_R = 80;
+
+function roundedRectSdf(x, y, x0, y0, w, h, r) {
+  const cx = x0 + w / 2;
+  const cy = y0 + h / 2;
+  const qx = Math.abs(x - cx) - (w / 2 - r);
+  const qy = Math.abs(y - cy) - (h / 2 - r);
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+
+function sample(x, y) {
+  const outer = roundedRectSdf(x, y, 0, 0, 1024, 1024, 226);
+  if (outer > 0) return null; // 圆角外：透明
+
+  const inner = roundedRectSdf(x, y, 4, 4, 1016, 1016, 222);
+  if (inner > 0) return HAIRLINE;
+
+  if (Math.hypot(x - PICK_CENTER[0], y - PICK_CENTER[1]) <= PICK_R) return PICK;
+
+  for (const cy of CENTERS) {
+    for (const cx of CENTERS) {
+      if (cx === PICK_CENTER[0] && cy === PICK_CENTER[1]) continue;
+      if (Math.hypot(x - cx, y - cy) <= SMALL_R) return DOT;
+    }
+  }
+  return WHITE;
+}
+
+const SS = 4; // 4×4 超采样抗锯齿
+
+function render(size) {
+  const k = 1024 / size;
+  const raw = Buffer.alloc((size * 4 + 1) * size);
+  for (let py = 0; py < size; py += 1) {
+    const rowStart = py * (size * 4 + 1);
+    raw[rowStart] = 0; // filter: None
+    for (let px = 0; px < size; px += 1) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let a = 0;
+      for (let sy = 0; sy < SS; sy += 1) {
+        for (let sx = 0; sx < SS; sx += 1) {
+          const x = (px + (sx + 0.5) / SS) * k;
+          const y = (py + (sy + 0.5) / SS) * k;
+          const c = sample(x, y);
+          if (c) {
+            r += c[0];
+            g += c[1];
+            b += c[2];
+            a += 255;
+          }
+        }
+      }
+      const n = SS * SS;
+      const offset = rowStart + 1 + px * 4;
+      const alpha = a / n;
+      if (alpha > 0) {
+        // 预乘还原：只对非透明样本取平均色
+        const cov = a / 255;
+        raw[offset] = Math.round(r / cov);
+        raw[offset + 1] = Math.round(g / cov);
+        raw[offset + 2] = Math.round(b / cov);
+        raw[offset + 3] = Math.round(alpha);
+      } else {
+        raw[offset] = 0;
+        raw[offset + 1] = 0;
+        raw[offset + 2] = 0;
+        raw[offset + 3] = 0;
+      }
+    }
+  }
+  return raw;
+}
 
 const crcTable = new Uint32Array(256).map((_, n) => {
   let c = n;
@@ -30,54 +112,32 @@ function chunk(type, data) {
 }
 
 function makePng(size) {
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size * 0.22;
-
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y += 1) {
-    const rowStart = y * (size * 4 + 1);
-    raw[rowStart] = 0; // filter: None
-    for (let x = 0; x < size; x += 1) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      const cover = Math.max(0, Math.min(1, r - d + 0.5)); // 1px 抗锯齿边缘
-      const offset = rowStart + 1 + x * 4;
-      for (let c = 0; c < 4; c += 1) {
-        raw[offset + c] = Math.round(BG[c] + (DOT[c] - BG[c]) * cover);
-      }
-    }
-  }
-
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 6; // RGBA
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
-
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
+    chunk('IDAT', deflateSync(render(size), { level: 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);
 }
 
 function makeIco(png, size) {
   const header = Buffer.alloc(6);
-  header.writeUInt16LE(0, 0); // reserved
-  header.writeUInt16LE(1, 2); // type: icon
-  header.writeUInt16LE(1, 4); // image count
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(1, 4);
 
   const entry = Buffer.alloc(16);
-  entry[0] = size >= 256 ? 0 : size; // width，0 表示 256
-  entry[1] = size >= 256 ? 0 : size; // height
-  entry[2] = 0; // 调色板颜色数
-  entry[3] = 0; // reserved
-  entry.writeUInt16LE(1, 4); // color planes
-  entry.writeUInt16LE(32, 6); // bits per pixel
+  entry[0] = size >= 256 ? 0 : size;
+  entry[1] = size >= 256 ? 0 : size;
+  entry[2] = 0;
+  entry[3] = 0;
+  entry.writeUInt16LE(1, 4);
+  entry.writeUInt16LE(32, 6);
   entry.writeUInt32LE(png.length, 8);
   entry.writeUInt32LE(header.length + entry.length, 12);
 
