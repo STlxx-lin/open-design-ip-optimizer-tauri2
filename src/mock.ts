@@ -153,6 +153,11 @@ export function createMockBackend(): Backend {
       return snapshot();
     },
 
+    async flushNetworkCache() {
+      // 仿真后端：不真正执行 ipconfig /flushdns，只模拟一次短暂耗时。
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+    },
+
     async setMonitor(on: boolean) {
       status = { ...status, monitor: on };
       return snapshot();

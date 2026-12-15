@@ -22,5 +22,7 @@ export interface Backend {
 
   setActiveLine(slot: LineKey): Promise<Status>;
   assignLine(slot: LineKey, ip: string): Promise<Status>;
+  /** 应用线路后重置网络缓存（Windows 下执行 ipconfig /flushdns）。 */
+  flushNetworkCache(): Promise<void>;
   setMonitor(on: boolean): Promise<Status>;
 }

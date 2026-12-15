@@ -34,6 +34,7 @@ const read = (page) =>
     monitor: document.querySelector('.switch')?.getAttribute('aria-checked') ?? null,
     seg: document.querySelector('.seg__item--on')?.textContent ?? null,
     applyDisabled: document.querySelector('.apply')?.disabled ?? null,
+    notice: document.querySelector('.notice')?.textContent ?? null,
     scrollable: (() => {
       const list = document.querySelector('.results__list');
       return list ? list.scrollHeight > list.clientHeight : false;
@@ -159,6 +160,9 @@ const checks = {
     : false,
   '点击应用把选中 IP 落到当前线路': report.applied
     ? report.applied.ip === report.picked.selectedRow && report.applied.applyDisabled === true
+    : false,
+  '应用后自动重置网络缓存': report.applied
+    ? (report.applied.notice ?? '').includes('已重置网络缓存')
     : false,
   '无横向/纵向溢出': !report.default.overflowX && !report.default.overflowY && !report.min.overflowX && !report.min.overflowY,
 };

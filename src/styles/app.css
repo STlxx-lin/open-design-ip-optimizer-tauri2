@@ -189,6 +189,24 @@ button {
   cursor: default;
 }
 
+/* 应用后的短暂反馈：固定占位，不引起布局跳动 */
+.notice {
+  height: 20px;
+  margin-top: 16px;
+  font-size: var(--t-13);
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-switch) var(--ease),
+    transform var(--dur-switch) var(--ease);
+}
+
+.notice--on {
+  opacity: 1;
+  transform: none;
+}
+
 .cta {
   position: relative;
   display: inline-flex;

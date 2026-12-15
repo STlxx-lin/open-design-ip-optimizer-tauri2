@@ -38,6 +38,7 @@ function createTauriBackend(): Backend {
 
     setActiveLine: (slot: LineKey) => invoke<Status>('set_active_line', { slot }),
     assignLine: (slot: LineKey, ip: string) => invoke<Status>('assign_line', { slot, ip }),
+    flushNetworkCache: () => invoke<void>('flush_network_cache'),
     setMonitor: (on: boolean) => invoke<Status>('set_monitor', { on }),
   };
 }
