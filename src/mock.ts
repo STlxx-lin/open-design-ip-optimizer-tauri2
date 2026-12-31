@@ -1,7 +1,7 @@
 import type { Backend } from './backend';
 import type { Candidate, Line, LineKey, ScanProgress, Status } from './types';
 
-/** 上游规则：p95 达到超时惩罚值即判定节点间歇性失效，直接淘汰。 */
+/** 仅用于纯浏览器预览和界面自查脚本；Tauri 窗口内不使用 mock。 */
 const P95_LIMIT = 999;
 const SCAN_TOTAL = 48;
 const SCAN_INTERVAL = 45;
@@ -23,7 +23,6 @@ function makeCandidate(rand: () => number, index: number): Candidate {
   const ip = `${block[0]}.${block[1]}.${Math.floor(rand() * 256)}.${1 + Math.floor(rand() * 254)}`;
   const colo = COLOS[Math.floor(rand() * COLOS.length)];
   const p50 = Math.round(colo === 'HKG' ? 52 + rand() * 60 : 112 + rand() * 150);
-  // 多数候选不稳定或太远，只有少数通过硬淘汰。
   const p95 = rand() < 0.72 ? P95_LIMIT : Math.round(p50 * (1.6 + rand() * 1.8));
   return { id: `${ip}#${index}`, ip, colo, p50, p95 };
 }
@@ -55,13 +54,13 @@ function initialCandidates(): Candidate[] {
   return [...seeded, ...rest].sort(byP50);
 }
 
-/** 浏览器预览用的仿真后端：节奏、淘汰规则与上游一致，结果可复现。 */
 export function createMockBackend(): Backend {
   let status: Status = {
     primary: PRIMARY,
-    backup: BACKUP,
+    backup: { ...BACKUP },
     active: 'primary',
     monitor: false,
+    pinned: false,
   };
   let candidates = initialCandidates();
   let timer: number | null = null;
@@ -73,9 +72,10 @@ export function createMockBackend(): Backend {
 
   const snapshot = (): Status => ({
     primary: { ...status.primary },
-    backup: { ...status.backup },
+    backup: status.backup ? { ...status.backup } : null,
     active: status.active,
     monitor: status.monitor,
+    pinned: status.pinned,
   });
 
   const stop = () => {
@@ -94,6 +94,10 @@ export function createMockBackend(): Backend {
 
     async getCandidates() {
       return candidates.map((c) => ({ ...c }));
+    },
+
+    async getNetworkEnv() {
+      return { fakeIps: [], realIps: ['104.21.45.58', '172.67.210.105'] };
     },
 
     async startScan() {
@@ -149,13 +153,17 @@ export function createMockBackend(): Backend {
       const target = candidates.find((c) => c.ip === ip);
       if (!target) throw new Error(`候选不存在：${ip}`);
       const line: Line = { ip: target.ip, colo: target.colo, p50: target.p50, p95: target.p95 };
-      status = { ...status, [slot]: line };
+      status = { ...status, [slot]: line, pinned: true };
       return snapshot();
     },
 
-    async flushNetworkCache() {
-      // 仿真后端：不真正执行 ipconfig /flushdns，只模拟一次短暂耗时。
-      await new Promise((resolve) => window.setTimeout(resolve, 120));
+    async revertHosts() {
+      status = { ...status, pinned: false, active: 'primary', backup: { ...BACKUP }, primary: { ...PRIMARY } };
+      return snapshot();
+    },
+
+    async refreshLatency() {
+      return snapshot();
     },
 
     async setMonitor(on: boolean) {

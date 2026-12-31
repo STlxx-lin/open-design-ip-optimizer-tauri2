@@ -4,7 +4,8 @@ import type { Candidate, ScanProgress } from '../types';
 
 export type ScanPhase = 'idle' | 'scanning' | 'done';
 
-const byP50 = (a: Candidate, b: Candidate) => a.p50 - b.p50;
+const sortByP50 = (list: Candidate[]) =>
+  [...list].sort((a, b) => a.p50 - b.p50 || a.p95 - b.p95);
 
 export function useScan(backend: Backend | null) {
   const [phase, setPhase] = useState<ScanPhase>('idle');
@@ -17,12 +18,13 @@ export function useScan(backend: Backend | null) {
 
     const offProgress = backend.onProgress(setProgress);
     const offCandidate = backend.onCandidate((candidate) => {
-      setCandidates((prev) =>
-        prev.some((c) => c.ip === candidate.ip) ? prev : [...prev, candidate].sort(byP50),
-      );
+      setCandidates((prev) => {
+        const rest = prev.filter((c) => c.ip !== candidate.ip);
+        return sortByP50([...rest, candidate]);
+      });
     });
     const offDone = backend.onDone((final) => {
-      setCandidates(final);
+      setCandidates((prev) => (final.length > 0 ? final : prev));
       setResult(final);
       setPhase('done');
     });
@@ -40,7 +42,12 @@ export function useScan(backend: Backend | null) {
     setCandidates([]);
     setProgress({ done: 0, total: 0 });
     setPhase('scanning');
-    await backend.startScan();
+    try {
+      await backend.startScan();
+    } catch (err) {
+      setPhase('done');
+      throw err;
+    }
   }, [backend]);
 
   const cancel = useCallback(async () => {

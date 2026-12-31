@@ -61,6 +61,17 @@ button {
   color: var(--ink-2);
 }
 
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.proxy-warn {
+  font-size: var(--t-12);
+  color: var(--ink);
+}
+
 .monitor {
   display: flex;
   align-items: center;
@@ -185,6 +196,29 @@ button {
 
 .apply:disabled {
   border-color: var(--line);
+  color: var(--ink-2);
+  cursor: default;
+}
+
+.sub-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 292px;
+}
+
+.revert {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-13);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.revert:disabled {
   color: var(--ink-2);
   cursor: default;
 }

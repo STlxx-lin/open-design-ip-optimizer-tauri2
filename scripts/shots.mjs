@@ -34,6 +34,7 @@ const read = (page) =>
     monitor: document.querySelector('.switch')?.getAttribute('aria-checked') ?? null,
     seg: document.querySelector('.seg__item--on')?.textContent ?? null,
     applyDisabled: document.querySelector('.apply')?.disabled ?? null,
+    revertDisabled: document.querySelector('.revert')?.disabled ?? null,
     notice: document.querySelector('.notice')?.textContent ?? null,
     scrollable: (() => {
       const list = document.querySelector('.results__list');
@@ -124,6 +125,16 @@ const report = {};
     log('点击应用', JSON.stringify(report.applied));
   }
 
+  // 7.5 回滚：pinned 后可用，点击后回滚并禁用
+  report.beforeRevert = await read(page);
+  if (report.beforeRevert.revertDisabled === false) {
+    await page.click('.revert');
+    await sleep(600);
+    report.reverted = await read(page);
+    await page.screenshot({ path: resolve(OUT, '11-reverted.png') });
+    log('回滚', JSON.stringify(report.reverted));
+  }
+
   // 8. 按压态：按住「优选」
   const cta = await box(page, '.cta');
   await page.mouse.move(cta.x + cta.width / 2, cta.y + cta.height / 2);
@@ -159,11 +170,12 @@ const checks = {
       report.picked.applyDisabled === false
     : false,
   '点击应用把选中 IP 落到当前线路': report.applied
-    ? report.applied.ip === report.picked.selectedRow && report.applied.applyDisabled === true
+    ? report.applied.ip === report.picked.selectedRow && report.applied.revertDisabled === false
     : false,
   '应用后自动重置网络缓存': report.applied
-    ? (report.applied.notice ?? '').includes('已重置网络缓存')
+    ? (report.applied.notice ?? '').includes('重置网络缓存')
     : false,
+  '回滚按钮按 pinned 启用并在回滚后复位': report.reverted ? report.reverted.revertDisabled === true : false,
   '无横向/纵向溢出': !report.default.overflowX && !report.default.overflowY && !report.min.overflowX && !report.min.overflowY,
 };
 
