@@ -1,6 +1,6 @@
 [package]
 name = "open-design-ip-optimizer"
-version = "0.1.0"
+version = "0.2.0"
 description = "open-design IP 优选"
 edition = "2021"
 
